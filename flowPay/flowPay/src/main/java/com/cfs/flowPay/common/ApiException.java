@@ -19,7 +19,7 @@ public class ApiException extends RuntimeException{
         return new ApiException(HttpStatus.CONFLICT , s);
     }
 
-    public static ApiException missing(String s){
-        return new ApiException(HttpStatus.NO_CONTENT,s);
+    public static ApiException missing(){
+        return new ApiException(HttpStatus.NO_CONTENT,"Resource not found");
     }
 }

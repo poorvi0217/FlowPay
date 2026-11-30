@@ -18,7 +18,7 @@ public class Merchant extends BaseEntity {
 
     @JsonIgnore
     @Column(nullable = false , length = 64)
-    public String apiKeyLength;
+    public String apiKeyHash;
 
     @JsonIgnore
     @Column(nullable = false, length = 100)
