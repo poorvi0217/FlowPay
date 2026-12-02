@@ -1,0 +1,25 @@
+package com.cfs.flowPay.bank;
+
+import javax.xml.transform.Result;
+import java.time.Instant;
+
+public class MockBankService {
+
+    public record Result(String status, Instant resolve){
+
+    };
+
+    public Result initiate(String scenario){
+        return switch (scenario){
+            case "SUCCESS" -> new Result("SUCCESS", null);
+            case "FAILURE" -> new Result("FAILURE",null);
+            case "DELAYED_SUCCESS" -> new Result("PENDING" , Instant.now().plusSeconds(8));
+            case "TIMEOUT" -> new Result("PENDING",Instant.now().plusSeconds(20));
+            default -> throw new IllegalStateException("Unknown Simulation scenario");
+        };
+    }
+
+    public String Check(Instant resolveAt){
+        return resolveAt!=null && !Instant.now().isBefore(resolveAt) ? "SUCCESS" : "PENDING";
+    }
+}
