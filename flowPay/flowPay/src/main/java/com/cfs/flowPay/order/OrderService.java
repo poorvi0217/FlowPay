@@ -1,20 +1,25 @@
 package com.cfs.flowPay.order;
 
+import com.cfs.flowPay.common.ApiException;
 import com.cfs.flowPay.common.Ids;
 import com.cfs.flowPay.merchant.MerchantService;
 import com.cfs.flowPay.payment.PaymentRepository;
+import jakarta.transaction.Transactional;
+
+import java.util.List;
 
 public class OrderService {
 
-    private final PaymentRepository repo;
+    private final PaymentOrderRepository repo;
 
     private final MerchantService merchants;
 
-    public OrderService(PaymentRepository repo, MerchantService merchants) {
+    public OrderService(PaymentOrderRepository repo, MerchantService merchants) {
         this.repo = repo;
         this.merchants = merchants;
     }
 
+    @Transactional
     public PaymentOrder create(String merchantId , orderDtos.Create r){
         merchants.lock(merchantId);
         PaymentOrder o = new PaymentOrder();
@@ -23,5 +28,15 @@ public class OrderService {
         o.amount=r.amount();
         o.receipt=r.receipt();
         return repo.save(o);
+    }
+
+    public PaymentOrder get(String merchantId, String id){
+        PaymentOrder o= repo.findById(id).orElseThrow(ApiException::missing);
+        if(!o.merchantId.equals(merchantId)) throw ApiException.missing();
+        return o;
+    }
+
+    public List<PaymentOrder> list(String merchantId){
+        return repo.findByMerchantIdOrderByCreatedAtDesc(merchantId);
     }
 }
