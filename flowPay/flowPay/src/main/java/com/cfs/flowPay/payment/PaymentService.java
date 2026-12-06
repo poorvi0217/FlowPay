@@ -9,7 +9,7 @@ import com.cfs.flowPay.merchant.Merchant;
 import com.cfs.flowPay.merchant.MerchantService;
 import com.cfs.flowPay.order.OrderService;
 import com.cfs.flowPay.order.PaymentOrder;
-import com.cfs.flowPay.transaction.LegerService;
+import com.cfs.flowPay.transaction.LedgerService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -23,9 +23,9 @@ public class PaymentService {
     private final OrderService orders;
     private final MockBankService bank;
     private final EventService event;
-    private final LegerService ledger;
+    private final LedgerService ledger;
 
-    public PaymentService(PaymentRepository repo, MerchantService merchants, OrderService orders, MockBankService bank, EventService event, LegerService ledger) {
+    public PaymentService(PaymentRepository repo, MerchantService merchants, OrderService orders, MockBankService bank, EventService event, LedgerService ledger) {
         this.repo = repo;
         this.merchants = merchants;
         this.orders = orders;
@@ -73,7 +73,7 @@ public class PaymentService {
 
     public Payment get(String m , String id){
         Payment  p= repo.findById(id).orElseThrow(ApiException::missing);
-        if(!p.merchantId.equals(m) throw ApiException.missing());
+        if(!p.merchantId.equals(m)) throw ApiException.missing();
         return p;
     }
 

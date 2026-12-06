@@ -5,7 +5,7 @@ import java.time.Instant;
 
 public class MockBankService {
 
-    public record Result(String status, Instant resolve){
+    public record Result(String status, Instant resolveAt){
 
     };
 

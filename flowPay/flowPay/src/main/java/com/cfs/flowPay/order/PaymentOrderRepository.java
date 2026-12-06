@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface PaymentOrderRepository extends JpaRepository<PaymentOrder ,String> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select e from PaymentOrder w where e.id-:id")
+    @Query("select e from PaymentOrder e where e.id-:id")
     Optional<PaymentOrder> LockById(@Param("id") String id);
 
     List<PaymentOrder> findByMerchantIdOrderByCreatedDesc(String merchantId);

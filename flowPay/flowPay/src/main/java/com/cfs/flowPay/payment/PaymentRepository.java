@@ -16,7 +16,7 @@ import java.util.Optional;
 public interface PaymentRepository extends JpaRepository<Payment , String> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select e from Payment w where e.id=:id")
+    @Query("select e from Payment e where e.id=:id")
     Optional<PaymentOrder> lockById(@Param("id") String id);
 
 
