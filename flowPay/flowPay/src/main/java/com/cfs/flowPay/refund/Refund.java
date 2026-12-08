@@ -19,7 +19,7 @@ public class Refund extends BaseEntity {
     public String idempotencyId;
 
     @Column(nullable = false)
-    public String amount;
+    public Long amount;
 
     @Column(nullable = false , length = 20)
     public String status ="SUCCESS";

@@ -4,7 +4,6 @@ import com.cfs.flowPay.merchant.MerchantService;
 import com.cfs.flowPay.payment.Payment;
 import com.cfs.flowPay.payment.PaymentService;
 import org.springframework.web.bind.annotation.*;
-import com.cfs.flowPay.transaction.TransactionService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -13,12 +12,13 @@ import java.util.List;
 @RequestMapping("/api/transactions")
 public class TransactionController {
 
-    private final TransactionService services;
+    private final TransactionService service;
     private final MerchantService merchants;
     private final PaymentService payments;
 
+
     public TransactionController(TransactionService service, MerchantService merchants, PaymentService payments) {
-        this.services = service;
+        this.service = service;
         this.merchants = merchants;
         this.payments = payments;
     }
@@ -26,9 +26,20 @@ public class TransactionController {
     @GetMapping
     public List<Payment> list(@RequestHeader("X-Api-Key") String key,
                               @RequestParam(required = false) String status,
-                              @RequestParam(required = false)LocalDate from , @RequestParam(required = false) LocalDate to
-                              )
+                              @RequestParam(required = false) LocalDate from, @RequestParam(required = false) LocalDate to)
     {
-        return service.led
+        return service.list(merchants.authenticate(key).id,status,from,to);
+    }
+
+    @GetMapping("/ledger")
+    public List<LedgerEntry> ledger(@RequestHeader("X-Api-Key") String key)
+    {
+        return service.ledger(merchants.authenticate(key).id);
+    }
+
+    @GetMapping("/{id}")
+    public Payment details(@RequestHeader("X-Api-Key") String key,@PathVariable String id)
+    {
+        return payments.get(merchants.authenticate(key).id,id);
     }
 }

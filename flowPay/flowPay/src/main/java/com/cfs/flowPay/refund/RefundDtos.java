@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public class RefundDtos {
 
-    public record Create(@NotBlank String payments , @Min(1) @Max(100000000) long amount){
+    public record Create(@NotBlank String paymentId , @Min(1) @Max(100000000) long amount){
 
     }
 }
