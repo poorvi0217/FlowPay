@@ -16,7 +16,7 @@ public class Refund extends BaseEntity {
     public String paymentId;
 
     @Column(nullable = false, length = 100)
-    public String idempotencyId;
+    public String idempotencyKey;
 
     @Column(nullable = false)
     public Long amount;
