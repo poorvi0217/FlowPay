@@ -1,10 +1,12 @@
 package com.cfs.flowPay.webhook;
 
+import com.cfs.flowPay.common.ApiException;
 import com.cfs.flowPay.kafka.Event;
 import com.cfs.flowPay.kafka.EventRepository;
 import com.cfs.flowPay.merchant.Merchant;
 import com.cfs.flowPay.merchant.MerchantRepository;
 import com.cfs.flowPay.merchant.MerchantService;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
@@ -12,10 +14,12 @@ import javax.crypto.spec.SecretKeySpec;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.List;
 
 @Service
 public class WebhookService {
@@ -47,22 +51,53 @@ public class WebhookService {
         }
     }
 
+    @Transactional
     public void deliver(String id){
         Webhook w = repo.lockById(id).orElseThrow();
-        if(!w.status.equals("PENDING") || w.nextAttempt.isAfter(Instant.now())) return;
+        if(!w.status.equals("PENDING") || w.nextAttemptAt.isAfter(Instant.now())) return;
         Event e = events.findById(w.eventId).orElseThrow();
         Merchant m = merchants.findById(w.merchantId).orElseThrow();
         w.attempts++;
         try{
             merchantService.validate(w.url);
-            HttpRequest request = HttpRequest.newBuilder(URI.create(3))
+            HttpRequest request = HttpRequest.newBuilder(URI.create(w.url))
+                    .timeout(Duration.ofSeconds(3))
                     .header("Context-Type", "application/json")
                     .header("X-FlowPay-Event" , e.id)
                     .header("X_FlowPay-Signature", sign(m.webhookSecret, e.payload))
                     .POST(HttpRequest.BodyPublishers.ofString(e.payload))
                     .build();
-            
+
+            int status = http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+            if(status < 200 || status >= 300) throw new IllegalStateException("HTTP" + status);
+            w.status = "DELIVERED";
+            w.lastError = null;
+        }catch (Exception ex){
+            if(ex instanceof InterruptedException) Thread.currentThread().interrupt();
+            w.lastError =
+                    ex instanceof IllegalStateException ? ex.getMessage() : ex.getClass().getSimpleName();
+            w.status = w.attempts >=5 ? "FAILED" : "PENDING";
+            w.nextAttemptAt = Instant.now().plusSeconds(1L << w.attempts);
         }
     }
 
+    @Transactional
+    public Webhook retry(String merchantId , String id){
+        Webhook w = repo.lockById(id).orElseThrow(ApiException::missing);
+        if(!w.merchantId.equals(merchantId)) throw  ApiException.missing();
+        if(w.status.equals("DELIVERED")) throw ApiException.conflict("Webhook already delivered");
+        Merchant m = merchants.findById(merchantId).orElseThrow();
+        if(m.webhookUrl == null || m.webhookUrl.isBlank())
+            throw ApiException.bad("Configure a webhook URL first");
+        w.url = m.webhookUrl;
+        w.status = "PENDING";
+        w.attempts = 0;
+        w.nextAttemptAt = Instant.now();
+        w.lastError = null;
+        return w;
+    }
+
+    public List<Webhook> list(String m){
+        return  repo.findByIdMerchantIdOrderByCreatedAtDesc(m);
+    }
 }

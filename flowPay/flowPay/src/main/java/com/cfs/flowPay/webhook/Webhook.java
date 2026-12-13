@@ -28,5 +28,5 @@ public class Webhook extends BaseEntity {
     @Column(length = 500)
     public String lastError;
 
-    Instant nextAttempt= Instant.now();
+    Instant nextAttemptAt = Instant.now();
 }
