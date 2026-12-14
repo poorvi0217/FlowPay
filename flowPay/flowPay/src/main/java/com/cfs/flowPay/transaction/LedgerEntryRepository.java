@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface LedgerEntryRepository extends JpaRepository {
+public interface LedgerEntryRepository extends JpaRepository<LedgerEntry,String> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Refund e where e.id=:id")

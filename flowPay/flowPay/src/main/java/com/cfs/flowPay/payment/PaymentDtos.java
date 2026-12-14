@@ -1,6 +1,7 @@
 package com.cfs.flowPay.payment;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class PaymentDtos {
     public enum Method{
@@ -17,7 +18,7 @@ public class PaymentDtos {
         DELAYED_SUCCESS
     }
 
-    public record Create(@NotBlank String orderId , @NotBlank Method method, @NotBlank Scenario scenario){
+    public record Create(@NotBlank String orderId , @NotNull Method method, @NotBlank Scenario scenario){
 
     }
 }

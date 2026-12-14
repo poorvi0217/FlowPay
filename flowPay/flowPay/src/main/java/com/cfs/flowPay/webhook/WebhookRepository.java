@@ -20,6 +20,6 @@ public interface WebhookRepository extends JpaRepository<Webhook, String> {
 
     List<Webhook> findByIdMerchantIdOrderByCreatedAtDesc(String m);
 
-    List<Settlement> findTop50ByStatusAndNextAtAttemptAtBeforeOrderByCreatedAtSec(String status, Instant now);
+    List<Webhook> findTop50ByStatusAndNextAtAttemptAtBeforeOrderByCreatedAtSec(String status, Instant now);
 
 }
